@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">タスク</string>
+    <string name="task_input_label">新しいタスク</string>
+    <string name="add_task">追加</string>
+    <string name="empty_tasks">まだタスクはありません。\n上の入力欄から追加してください。</string>
+    <string name="load_failed_body">タスクを読み込めなかったため、一覧を表示できません。</string>
+    <string name="error_load_io_failed">タスクの読み込みに失敗しました。保存データを保護するため、追加・更新を停止しています。</string>
+    <string name="error_data_corrupted">保存データが破損していたため、空の一覧で開始しました。</string>
+    <string name="error_save_failed">タスクの保存に失敗しました。変更は反映されていません。</string>
+</resources>
