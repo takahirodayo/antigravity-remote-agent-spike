@@ -4,7 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,8 +30,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
-private enum class ApiProvider { ANTIGRAVITY, COPILOT }
-
 private data class ApiResponse(val code: Int, val body: String)
 
 private val apiExecutor = Executors.newSingleThreadExecutor()
@@ -41,14 +38,15 @@ private val mainHandler = Handler(Looper.getMainLooper())
 private fun httpRequest(
     url: String,
     method: String,
-    headers: Map<String, String>,
+    apiKey: String,
     body: String? = null,
 ): ApiResponse {
     val connection = (URL(url).openConnection() as HttpURLConnection).apply {
         requestMethod = method
         connectTimeout = 20_000
         readTimeout = 90_000
-        headers.forEach { (key, value) -> setRequestProperty(key, value) }
+        setRequestProperty("x-goog-api-key", apiKey)
+        setRequestProperty("Api-Revision", "2026-05-20")
         if (body != null) {
             doOutput = true
             setRequestProperty("Content-Type", "application/json")
@@ -69,94 +67,49 @@ private fun httpRequest(
 
 @Composable
 fun ApiSmokeTestScreen() {
-    var provider by remember { mutableStateOf(ApiProvider.ANTIGRAVITY) }
-    var googleKey by remember { mutableStateOf("") }
-    var githubToken by remember { mutableStateOf("") }
-    var repository by remember { mutableStateOf("takahirodayo/antigravity-remote-agent-spike") }
+    var apiKey by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("Return exactly: API connection successful.") }
-    var taskId by remember { mutableStateOf("") }
-    var taskProvider by remember { mutableStateOf<ApiProvider?>(null) }
+    var interactionId by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("未実行") }
 
     fun execute(poll: Boolean) {
-        val selected = if (poll) taskProvider ?: provider else provider
-        val credential = if (selected == ApiProvider.ANTIGRAVITY) googleKey.trim() else githubToken.trim()
+        val credential = apiKey.trim()
         if (credential.isEmpty()) {
-            result = "認証情報を入力してください。"
+            result = "Gemini API keyを入力してください。"
             return
         }
-        if (selected == ApiProvider.COPILOT && !poll &&
-            !repository.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))
-        ) {
-            result = "Repository は owner/name 形式で入力してください。"
-            return
-        }
-        if (poll && taskId.isBlank()) {
-            result = "先にタスクを開始してください。"
+        if (poll && interactionId.isBlank()) {
+            result = "先にInteractionを開始してください。"
             return
         }
 
         busy = true
-        result = if (poll) "状態を取得中…" else "API呼び出し中…"
+        result = if (poll) "状態・結果を取得中…" else "Antigravity API呼び出し中…"
         val currentPrompt = prompt
-        val currentRepo = repository.trim()
-        val currentId = taskId.trim()
+        val currentId = interactionId.trim()
 
         apiExecutor.execute {
             val response = try {
-                when (selected) {
-                    ApiProvider.ANTIGRAVITY -> {
-                        val headers = mapOf(
-                            "x-goog-api-key" to credential,
-                            "Api-Revision" to "2026-05-20",
-                        )
-                        if (poll) {
-                            httpRequest(
-                                "https://generativelanguage.googleapis.com/v1beta/interactions/$currentId",
-                                "GET",
-                                headers,
-                            )
-                        } else {
-                            val body = JSONObject()
-                                .put("agent", "antigravity-preview-09-2026")
-                                .put("input", currentPrompt)
-                                .put("environment", "remote")
-                                .put("background", true)
-                                .toString()
-                            httpRequest(
-                                "https://generativelanguage.googleapis.com/v1beta/interactions",
-                                "POST",
-                                headers,
-                                body,
-                            )
-                        }
-                    }
-                    ApiProvider.COPILOT -> {
-                        val headers = mapOf(
-                            "Accept" to "application/vnd.github+json",
-                            "X-GitHub-Api-Version" to "2022-11-28",
-                            "Authorization" to "Bearer $credential",
-                        )
-                        if (poll) {
-                            httpRequest(
-                                "https://api.github.com/agents/repos/$currentRepo/tasks/$currentId",
-                                "GET",
-                                headers,
-                            )
-                        } else {
-                            val body = JSONObject()
-                                .put("prompt", currentPrompt)
-                                .put("create_pull_request", false)
-                                .toString()
-                            httpRequest(
-                                "https://api.github.com/agents/repos/$currentRepo/tasks",
-                                "POST",
-                                headers,
-                                body,
-                            )
-                        }
-                    }
+                if (poll) {
+                    httpRequest(
+                        "https://generativelanguage.googleapis.com/v1beta/interactions/$currentId",
+                        "GET",
+                        credential,
+                    )
+                } else {
+                    val body = JSONObject()
+                        .put("agent", "antigravity-preview-09-2026")
+                        .put("input", currentPrompt)
+                        .put("environment", "remote")
+                        .put("background", true)
+                        .toString()
+                    httpRequest(
+                        "https://generativelanguage.googleapis.com/v1beta/interactions",
+                        "POST",
+                        credential,
+                        body,
+                    )
                 }
             } catch (error: Exception) {
                 ApiResponse(-1, error.javaClass.simpleName + ": " + (error.message ?: ""))
@@ -167,14 +120,10 @@ fun ApiSmokeTestScreen() {
                 result = "HTTP ${response.code}\n${response.body}"
                 if (!poll && response.code in 200..299) {
                     try {
-                        val json = JSONObject(response.body)
-                        val id = json.optString("id")
-                        if (id.isNotBlank() && id != "null") {
-                            taskId = id
-                            taskProvider = selected
-                        }
+                        val id = JSONObject(response.body).optString("id")
+                        if (id.isNotBlank() && id != "null") interactionId = id
                     } catch (_: Exception) {
-                        // Keep the raw response visible for inspection.
+                        // Raw response remains visible if the response shape changes.
                     }
                 }
             }
@@ -190,45 +139,16 @@ fun ApiSmokeTestScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Android API Smoke Test", style = MaterialTheme.typography.headlineSmall)
-            Text("認証情報はこの画面のメモリ上だけで使用し、保存しません。")
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { provider = ApiProvider.ANTIGRAVITY }) {
-                    Text(if (provider == ApiProvider.ANTIGRAVITY) "● Antigravity" else "Antigravity")
-                }
-                Button(onClick = { provider = ApiProvider.COPILOT }) {
-                    Text(if (provider == ApiProvider.COPILOT) "● Copilot" else "Copilot")
-                }
-            }
-
-            if (provider == ApiProvider.ANTIGRAVITY) {
-                OutlinedTextField(
-                    value = googleKey,
-                    onValueChange = { googleKey = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Gemini API key") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
-                )
-            } else {
-                OutlinedTextField(
-                    value = githubToken,
-                    onValueChange = { githubToken = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("GitHub user token") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = repository,
-                    onValueChange = { repository = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Repository (owner/name)") },
-                    singleLine = true,
-                )
-            }
-
+            Text("Antigravity API Smoke Test", style = MaterialTheme.typography.headlineSmall)
+            Text("APIキーは画面のメモリ上だけで使用し、アプリには保存しません。")
+            OutlinedTextField(
+                value = apiKey,
+                onValueChange = { apiKey = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Gemini API key") },
+                visualTransformation = PasswordVisualTransformation(),
+                singleLine = true,
+            )
             OutlinedTextField(
                 value = prompt,
                 onValueChange = { prompt = it },
@@ -236,17 +156,14 @@ fun ApiSmokeTestScreen() {
                 label = { Text("Prompt") },
                 minLines = 2,
             )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = !busy, onClick = { execute(false) }) {
-                    Text("APIを呼び出す")
-                }
-                Button(enabled = !busy && taskId.isNotBlank(), onClick = { execute(true) }) {
-                    Text("状態・結果を取得")
-                }
+            Button(enabled = !busy, onClick = { execute(false) }) {
+                Text("Interactionを開始")
             }
+            Button(enabled = !busy && interactionId.isNotBlank(), onClick = { execute(true) }) {
+                Text("状態・結果を取得")
+            }
+            if (interactionId.isNotBlank()) Text("Interaction ID: $interactionId")
             if (busy) CircularProgressIndicator()
-            if (taskId.isNotBlank()) Text("Task ID: $taskId")
             Text("結果", style = MaterialTheme.typography.titleMedium)
             Text(result)
         }
