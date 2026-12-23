@@ -41,10 +41,12 @@ class MainActivity : ComponentActivity() {
     private fun launchCli(command: String) {
         val intent = Intent().apply {
             component = ComponentName("com.termux", "com.termux.app.RunCommandService")
+            action = "com.termux.RUN_COMMAND"
             putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
             putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", "proot-distro login ubuntu -- bash -lc '$command'"))
             putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
+            putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
         }
         startService(intent)
     }
