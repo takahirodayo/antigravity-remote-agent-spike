@@ -1,60 +1,35 @@
-# Antigravity Remote Agents Spike
+# Android to Antigravity CLI Spike
 
 ## Purpose
 
-Validate whether a small Android app can be developed end-to-end using Google's official Antigravity Android app and Remote Agents, with no PC or locally running development environment.
+Verify whether a native Android app can invoke the Antigravity CLI (agy) and start a Remote Agent session. The experiment is about the execution path from an Android app to the CLI, not building an app with Antigravity Mobile.
 
-This repository is a disposable evaluation project. It is separate from any other project.
+## Minimal test
 
-## Scope
+- Android app invokes Termux RunCommandService.
+- Termux starts an Ubuntu userspace through proot-distro.
+- Ubuntu runs agy --version or agy --remote-agent.
+- The interactive CLI session is shown in Termux.
 
-Build a minimal native Android task-list app using Kotlin and Jetpack Compose.
+## Device prerequisites
 
-Required user-visible behavior:
-- Show a task list.
-- Add a task with a non-empty title.
-- Mark a task complete and incomplete.
-- Persist tasks locally so they survive app restarts.
-- Provide a clear empty state.
-- Keep the UI intentionally small and straightforward.
+1. Install Termux.
+2. In Termux, install proot-distro and create an Ubuntu environment.
+3. Install and authenticate Antigravity CLI (agy) inside Ubuntu.
+4. Enable external-app command execution by setting allow-external-apps=true in ~/.termux/termux.properties, then restart Termux.
+5. Install this spike app and grant its Termux RunCommand permission if prompted.
 
-## Technical constraints
+The official CLI installer documents Linux, macOS, ChromeOS/Googlebook, and Windows, not Android. This spike therefore tests agy inside a Linux userspace on Android, not a native Android binary.
 
-- Native Android application; Kotlin + Jetpack Compose.
-- Use the simplest maintainable local persistence approach. No backend, account, network access, analytics, ads, or cloud service.
-- Avoid unnecessary architecture, abstractions, and dependencies.
-- Use stable, mutually compatible Android Gradle Plugin, Gradle, Kotlin, and Compose versions; document the selected versions.
-- Include the Gradle wrapper.
-- Add focused automated tests for task behavior and persistence where practical.
-- Do not add secrets, API keys, signing keys, personal data, or credentials.
-- Do not add paid services, paid runners, or external infrastructure.
+## Acceptance
 
-## CI
+- Tapping agy --version from the Android app opens Termux and displays the CLI version.
+- Tapping Remote Agent を起動 opens the interactive agy --remote-agent session.
+- Record Termux permission, Android background-execution, proot, architecture, or CLI compatibility blockers.
 
-Add a GitHub Actions workflow that:
-- Runs on pushes and pull requests targeting `main`.
-- Uses standard GitHub-hosted `ubuntu-latest` runners only.
-- Sets up a compatible JDK.
-- Runs `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`.
-- Does not publish, deploy, sign, or upload artifacts.
-- Does not require repository secrets.
+## Out of scope
 
-## Working rules
-
-1. Inspect the repository before changing it.
-2. Present a short implementation plan before substantial edits.
-3. Implement only the scope above.
-4. Run the required tests and Debug build; do not claim success unless the commands actually pass.
-5. Review the final diff for accidental files, credentials, personal data, and unnecessary dependencies.
-6. Summarize changed files, dependency/version choices, test/build results, and any limitations.
-7. Do not merge a pull request or change repository settings.
-8. Prefer a small, reviewable change set over speculative future-proofing.
-
-## Acceptance criteria
-
-- The app builds in Debug.
-- Automated unit tests pass.
-- A user can add, complete/uncomplete, and retain tasks across app restarts.
-- The app works without network access.
-- GitHub Actions uses only standard hosted runners and no secrets.
-- The final diff contains no credentials or personal information.
+- Task-list features.
+- Antigravity Mobile UI automation.
+- A custom backend or Remote Agents API client.
+- Production architecture or Pokke integration implementation.
