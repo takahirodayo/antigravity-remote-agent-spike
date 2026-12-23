@@ -1,0 +1,25 @@
+# Gradle / build outputs
+.gradle/
+build/
+app/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local Android SDK / machine configuration
+local.properties
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Signing / keystores
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Crash / profiler logs
+*.hprof
+hs_err_pid*
