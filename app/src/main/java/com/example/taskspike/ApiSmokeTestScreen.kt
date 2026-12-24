@@ -97,7 +97,7 @@ fun ApiSmokeTestScreen() {
             }
             mainHandler.post {
                 busy = false
-                result = "Cancel HTTP ${response.code}\\n${response.body}"
+                result = "Cancel HTTP ${response.code}\n${response.body}"
             }
         }
     }
