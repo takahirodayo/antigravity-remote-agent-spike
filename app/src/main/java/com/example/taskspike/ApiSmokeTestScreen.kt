@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
@@ -69,6 +71,7 @@ private fun httpRequest(
 fun ApiSmokeTestScreen() {
     var apiKey by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("Return exactly: API connection successful.") }
+    var maxTotalTokens by remember { mutableStateOf("10000") }
     var interactionId by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("未実行") }
@@ -81,6 +84,11 @@ fun ApiSmokeTestScreen() {
         }
         if (poll && interactionId.isBlank()) {
             result = "先にInteractionを開始してください。"
+            return
+        }
+        val tokenBudget = if (poll) null else maxTotalTokens.trim().toLongOrNull()
+        if (!poll && (tokenBudget == null || tokenBudget <= 0L)) {
+            result = "最大トークン数には1以上の整数を入力してください。"
             return
         }
 
@@ -98,11 +106,15 @@ fun ApiSmokeTestScreen() {
                         credential,
                     )
                 } else {
+                    val agentConfig = JSONObject()
+                        .put("type", "antigravity")
+                        .put("max_total_tokens", tokenBudget)
                     val body = JSONObject()
                         .put("agent", "antigravity-preview-09-2026")
                         .put("input", currentPrompt)
                         .put("environment", "remote")
                         .put("background", true)
+                        .put("agent_config", agentConfig)
                         .toString()
                     httpRequest(
                         "https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -155,6 +167,18 @@ fun ApiSmokeTestScreen() {
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Prompt") },
                 minLines = 2,
+            )
+            OutlinedTextField(
+                value = maxTotalTokens,
+                onValueChange = { maxTotalTokens = it.filter(Char::isDigit) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("最大トークン数（初期値 10000）") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+            )
+            Text(
+                "上限到達時は incomplete で終了します。上限判定はモデルステップ間のため、実使用量が1ステップ分だけ超える場合があります。",
+                style = MaterialTheme.typography.bodySmall,
             )
             Button(enabled = !busy, onClick = { execute(false) }) {
                 Text("Interactionを開始")
