@@ -20,6 +20,14 @@ internal fun buildInteractionRequest(prompt: String, maxTotalTokens: Long): JSON
         .put("agent_config", agentConfig)
 }
 
+internal fun isInteractionCancelable(responseBody: String): Boolean {
+    return try {
+        JSONObject(responseBody).optString("status") in setOf("queued", "in_progress")
+    } catch (_: Exception) {
+        false
+    }
+}
+
 /**
  * Builds a deliberately small diagnostic payload. Never copies raw response text:
  * only enumerated status/model values and numeric usage counters can cross the boundary.
