@@ -27,6 +27,8 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - Antigravity agent usage is billed according to underlying Gemini model token usage on paid-tier projects. Free-tier projects have free rate limits/quotas. Environment compute is not billed during the preview period.
 - `max_total_tokens` covers input, output, and thinking tokens; cached tokens are excluded. The service checks the limit between model steps, so actual usage can exceed the configured cap by up to one model step.
 - API usage metadata is not itself a billing receipt. Confirm actual charges in Google AI Studio billing/usage.
+- Google AI Studio supports per-project monthly spend caps, but the cap has an approximately 10-minute enforcement delay; it is not a hard per-interaction stop. Do not rely on it instead of `max_total_tokens`.
+- Do not calculate a definitive USD cost from this screenshot alone: the actual billed tier/model and any separately billed tools must be established from the account's billing records.
 
 ## Verified on a physical Android device
 
