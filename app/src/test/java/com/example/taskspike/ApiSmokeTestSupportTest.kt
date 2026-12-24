@@ -15,7 +15,8 @@ class ApiSmokeTestSupportTest {
         val config = request.getJSONObject("agent_config")
         assertEquals(ANTIGRAVITY_MODEL, config.getString("model"))
         assertEquals(1234L, config.getLong("max_total_tokens"))
-        assertFalse(request.toString().contains("api-key"))
+        assertFalse(request.has("api_key"))
+        assertFalse(config.has("api_key"))
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -26,7 +27,7 @@ class ApiSmokeTestSupportTest {
     @Test fun reportUsesWhitelistAndExcludesSensitiveAndUnboundedFields() {
         val response = JSONObject()
             .put("id", "interaction-secret")
-            .put("input", "private prompt")
+            .put("input", "private prompt with \\"quoted\\" text")
             .put("result", "private generated content")
             .put("signature", "top-secret")
             .put("status", "completed")
