@@ -222,7 +222,7 @@ fun ApiSmokeTestScreen() {
             Button(enabled = !busy && interactionId.isNotBlank(), onClick = { execute(true) }) {
                 Text("状態・結果を取得")
             }
-            Button(enabled = !busy && interactionId.isNotBlank(), onClick = { cancelInteraction() }) {
+            Button(enabled = !busy && interactionId.isNotBlank() && isInteractionCancelable(lastResponseBody), onClick = { cancelInteraction() }) {
                 Text("実行中のInteractionをキャンセル")
             }
             if (interactionId.isNotBlank()) Text("Interaction ID: $interactionId")
