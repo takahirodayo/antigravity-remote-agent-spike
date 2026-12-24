@@ -46,7 +46,7 @@ internal fun buildDiagnosticReport(
         val responseModel = response.optString("model").ifBlank {
             response.optJSONObject("agent_config")?.optString("model").orEmpty()
         }
-        if (responseModel == ANTIGRAVITY_MODEL) {
+        if (responseModel.matches(Regex("[A-Za-z0-9._-]{1,100}"))) {
             report.put("response_model", responseModel)
         }
 
