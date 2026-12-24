@@ -232,8 +232,8 @@ fun ApiSmokeTestScreen() {
                 enabled = result != "未実行",
                 onClick = {
                     val safeResult = result.replace(
-                        Regex("\\"signature\\"\\s*:\\s*\\"[^\\"]*\\""),
-                        "\\"signature\\":\\"[REDACTED]\\"",
+                        Regex("\"signature\"\\s*:\\s*\"[^\"]*\""),
+                        "\"signature\":\"[REDACTED]\"",
                     )
                     val report = buildString {
                         appendLine("Antigravity API Smoke Test")
