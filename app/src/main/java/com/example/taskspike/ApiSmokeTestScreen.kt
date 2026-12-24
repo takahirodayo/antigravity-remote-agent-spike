@@ -13,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -75,6 +77,8 @@ fun ApiSmokeTestScreen() {
     var interactionId by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("未実行") }
+    var copyStatus by remember { mutableStateOf("") }
+    val clipboard = LocalClipboardManager.current
 
     fun cancelInteraction() {
         val credential = apiKey.trim()
@@ -224,6 +228,29 @@ fun ApiSmokeTestScreen() {
             if (interactionId.isNotBlank()) Text("Interaction ID: $interactionId")
             if (busy) CircularProgressIndicator()
             Text("結果", style = MaterialTheme.typography.titleMedium)
+            Button(
+                enabled = result != "未実行",
+                onClick = {
+                    val safeResult = result.replace(
+                        Regex("\\\"signature\\\"\\s*:\\s*\\\"[^\\\"]*\\\""),
+                        "\\\"signature\\\":\\\"[REDACTED]\\\"",
+                    )
+                    val report = buildString {
+                        appendLine("Antigravity API Smoke Test")
+                        appendLine("Captured at: ${java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US).format(java.util.Date())}")
+                        appendLine("Interaction ID: ${interactionId.ifBlank { "(none)" }}")
+                        appendLine()
+                        appendLine(safeResult)
+                    }
+                    clipboard.setText(AnnotatedString(report))
+                    copyStatus = "テスト結果をクリップボードにコピーしました（署名は除外済み）"
+                },
+            ) {
+                Text("テスト結果をコピー")
+            }
+            if (copyStatus.isNotBlank()) {
+                Text(copyStatus, style = MaterialTheme.typography.bodySmall)
+            }
             Text(result)
         }
     }
