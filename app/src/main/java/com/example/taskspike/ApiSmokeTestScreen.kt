@@ -78,6 +78,8 @@ fun ApiSmokeTestScreen() {
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("未実行") }
     var copyStatus by remember { mutableStateOf("") }
+    var lastHttpStatus by remember { mutableStateOf(-1) }
+    var lastResponseBody by remember { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
 
     fun cancelInteraction() {
@@ -101,6 +103,8 @@ fun ApiSmokeTestScreen() {
             }
             mainHandler.post {
                 busy = false
+                lastHttpStatus = response.code
+                lastResponseBody = response.body
                 result = "Cancel HTTP ${response.code}\n${response.body}"
             }
         }
@@ -137,17 +141,7 @@ fun ApiSmokeTestScreen() {
                         credential,
                     )
                 } else {
-                    val agentConfig = JSONObject()
-                        .put("type", "antigravity")
-                        .put("max_total_tokens", tokenBudget)
-                    val body = JSONObject()
-                        .put("agent", "antigravity-preview-09-2026")
-                        .put("input", currentPrompt)
-                        .put("environment", "remote")
-                        .put("background", true)
-                        .put("store", true)
-                        .put("agent_config", agentConfig)
-                        .toString()
+                    val body = buildInteractionRequest(currentPrompt, tokenBudget!!).toString()
                     httpRequest(
                         "https://generativelanguage.googleapis.com/v1beta/interactions",
                         "POST",
@@ -161,6 +155,8 @@ fun ApiSmokeTestScreen() {
 
             mainHandler.post {
                 busy = false
+                lastHttpStatus = response.code
+                lastResponseBody = response.body
                 result = "HTTP ${response.code}\n${response.body}"
                 if (!poll && response.code in 200..299) {
                     try {
@@ -231,19 +227,13 @@ fun ApiSmokeTestScreen() {
             Button(
                 enabled = result != "未実行",
                 onClick = {
-                    val safeResult = result.replace(
-                        Regex("\"signature\"\\s*:\\s*\"[^\"]*\""),
-                        "\"signature\":\"[REDACTED]\"",
-                    )
-                    val report = buildString {
-                        appendLine("Antigravity API Smoke Test")
-                        appendLine("Captured at: ${java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US).format(java.util.Date())}")
-                        appendLine("Interaction ID: ${interactionId.ifBlank { "(none)" }}")
-                        appendLine()
-                        appendLine(safeResult)
-                    }
+                    val capturedAt = java.text.SimpleDateFormat(
+                        "yyyy-MM-dd'T'HH:mm:ssXXX",
+                        java.util.Locale.US,
+                    ).format(java.util.Date())
+                    val report = buildDiagnosticReport(capturedAt, lastHttpStatus, lastResponseBody)
                     clipboard.setText(AnnotatedString(report))
-                    copyStatus = "テスト結果をクリップボードにコピーしました（署名は除外済み）"
+                    copyStatus = "安全な診断レポートをコピーしました（ID・入力・本文・署名は含みません）"
                 },
             ) {
                 Text("テスト結果をコピー")
