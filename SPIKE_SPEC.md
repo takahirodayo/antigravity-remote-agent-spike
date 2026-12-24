@@ -15,10 +15,13 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - Poll `GET /v1beta/interactions/{id}` and display the raw HTTP response.
 - Inspect token usage returned by the API.
 - Set `agent_config.max_total_tokens` to bound an interaction's token consumption. The default UI value is 10,000 tokens and can be changed before starting a request.
+- Explicitly set `store: true` for background interaction persistence.
+- Provide a cancel action using `POST /v1beta/interactions/{id}:cancel`.
 
 ## Security and cost controls
 
 - API keys are held in Compose screen memory only and are not persisted.
+- Background interactions explicitly use `store: true`; cancellation is available while the interaction is running.
 - Never commit, log, or share API keys, Interaction IDs, or response signatures.
 - This is a local smoke-test app, not a production credential architecture. Do not distribute it as a production client.
 - Antigravity agent usage is billed according to underlying Gemini model token usage on paid-tier projects. Free-tier projects have free rate limits/quotas. Environment compute is not billed during the preview period.
@@ -60,6 +63,6 @@ This proves a successful API interaction and result retrieval on the tested devi
 
 - The app builds in Debug and automated unit tests pass.
 - A physical Android device can create a background interaction and retrieve a completed result.
-- The app exposes token usage metadata and a configurable token budget.
+- The app exposes token usage metadata, a configurable token budget, and a cancellation control.
 - Credentials are not persisted or committed.
 - Actual billing status is verified separately in Google AI Studio.
