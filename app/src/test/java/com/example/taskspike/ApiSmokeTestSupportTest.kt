@@ -58,13 +58,20 @@ class ApiSmokeTestSupportTest {
         assertFalse(report.contains("response_model"))
     }
 
-    @Test fun cancellationIsEnabledOnlyForKnownNonTerminalStatuses() {
+    @Test fun cancellationIsEnabledForAllDocumentedNonTerminalStatuses() {
         assertTrue(isInteractionCancelable("""{"status":"queued"}"""))
         assertTrue(isInteractionCancelable("""{"status":"in_progress"}"""))
+        assertTrue(isInteractionCancelable("""{"status":"requires_action"}"""))
         listOf("completed", "incomplete", "cancelled", "failed", "unknown").forEach { status ->
             assertFalse(isInteractionCancelable(JSONObject().put("status", status).toString()))
         }
         assertFalse(isInteractionCancelable("not-json"))
+    }
+
+    @Test fun reportRecordsRequiresActionStatus() {
+        val response = JSONObject().put("status", "requires_action")
+        val report = JSONObject(buildDiagnosticReport("now", 200, response.toString()))
+        assertEquals("requires_action", report.getString("response_status"))
     }
 
     @Test fun reportRecordsAWellFormedResponseModelIdentifier() {
