@@ -22,9 +22,11 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 
 - API keys are held in Compose screen memory only and are not persisted.
 - Background interactions explicitly use `store: true`; cancellation is available while the interaction is running.
+- Stored interaction retention is 1 day on the Free tier and 55 days on the Paid tier (configurable in AI Studio). The UI warns users not to submit sensitive data.
 - Never commit, log, or share API keys, Interaction IDs, or response signatures.
 - This is a local smoke-test app, not a production credential architecture. Do not distribute it as a production client.
-- Antigravity agent usage is billed according to underlying Gemini model token usage on paid-tier projects. Free-tier projects have free rate limits/quotas. Environment compute is not billed during the preview period.
+- Antigravity agent usage follows pay-as-you-go pricing based on underlying Gemini model tokens and tools used. Free-tier projects include a free rate limit and usage quota. Environment compute (CPU, memory, sandbox execution) is not billed during the preview period.
+- Google's published example estimates vary by task: research $0.30–$1.00, document generation $0.30–$1.30, process/system design $0.25–$0.80, and data analysis $0.70–$3.25. Complex interactions can reach 3–5 million tokens and about $5. These are indicative examples, not a guaranteed cap.
 - `max_total_tokens` covers input, output, and thinking tokens; cached tokens are excluded. The service checks the limit between model steps, so actual usage can exceed the configured cap by up to one model step.
 - API usage metadata is not itself a billing receipt. Confirm actual charges in Google AI Studio billing/usage.
 - Google AI Studio supports per-project monthly spend caps, but the cap has an approximately 10-minute enforcement delay; it is not a hard per-interaction stop. Do not rely on it instead of `max_total_tokens`.
