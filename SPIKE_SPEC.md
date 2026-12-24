@@ -22,7 +22,7 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 
 - API keys are held in Compose screen memory only and are not persisted.
 - Background interactions explicitly use `store: true`; cancellation is available while the interaction is running.
-- Stored interaction retention is 1 day on the Free tier and 55 days on the Paid tier (configurable in AI Studio). The UI warns users not to submit sensitive data.
+- Stored interaction retention is 1 day on the Free tier and 55 days on the Paid tier (configurable in AI Studio). Free-tier prompts/responses may be used to improve Google products; Paid-tier content is not. The UI warns users not to submit sensitive data.
 - Never commit, log, or share API keys, Interaction IDs, or response signatures.
 - This is a local smoke-test app, not a production credential architecture. Do not distribute it as a production client.
 - Antigravity agent usage follows pay-as-you-go pricing based on underlying Gemini model tokens and tools used. Free-tier projects include a free rate limit and usage quota. Environment compute (CPU, memory, sandbox execution) is not billed during the preview period.
