@@ -68,5 +68,6 @@ This proves a successful API interaction and result retrieval on the tested devi
 - The app builds in Debug and automated unit tests pass.
 - A physical Android device can create a background interaction and retrieve a completed result.
 - The app exposes token usage metadata, a configurable token budget, and a cancellation control.
+- The result panel has a one-tap copy action that copies a timestamped text report and Interaction ID. The opaque response `signature` field is redacted in the copied report; the on-screen raw response remains unchanged. The API key and prompt are never included.
 - Credentials are not persisted or committed.
 - Actual billing status is verified separately in Google AI Studio.
