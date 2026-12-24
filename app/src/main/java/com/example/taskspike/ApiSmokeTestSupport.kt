@@ -22,7 +22,9 @@ internal fun buildInteractionRequest(prompt: String, maxTotalTokens: Long): JSON
 
 internal fun isInteractionCancelable(responseBody: String): Boolean {
     return try {
-        JSONObject(responseBody).optString("status") in setOf("queued", "in_progress")
+        // Google documents queued, in_progress, and requires_action as cancellable.
+        JSONObject(responseBody).optString("status") in
+            setOf("queued", "in_progress", "requires_action")
     } catch (_: Exception) {
         false
     }
@@ -47,7 +49,11 @@ internal fun buildDiagnosticReport(
     try {
         val response = JSONObject(responseBody)
         val status = response.optString("status")
-        if (status in setOf("queued", "in_progress", "completed", "incomplete", "cancelled", "failed")) {
+        if (status in setOf(
+                "queued", "in_progress", "requires_action",
+                "completed", "incomplete", "cancelled", "failed",
+            )
+        ) {
             report.put("response_status", status)
         }
 
