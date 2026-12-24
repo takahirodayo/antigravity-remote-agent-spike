@@ -119,6 +119,7 @@ fun ApiSmokeTestScreen() {
         }
 
         busy = true
+        if (!poll) interactionId = ""
         result = if (poll) "状態・結果を取得中…" else "Antigravity API呼び出し中…"
         val currentPrompt = prompt
         val currentId = interactionId.trim()
@@ -180,6 +181,10 @@ fun ApiSmokeTestScreen() {
         ) {
             Text("Antigravity API Smoke Test", style = MaterialTheme.typography.headlineSmall)
             Text("APIキーは画面のメモリ上だけで使用し、アプリには保存しません。")
+            Text(
+                "Background実行では入力と結果がGoogle側に保存されます（無料枠1日・有料枠55日）。機密情報は入力しないでください。",
+                style = MaterialTheme.typography.bodySmall,
+            )
             OutlinedTextField(
                 value = apiKey,
                 onValueChange = { apiKey = it },
