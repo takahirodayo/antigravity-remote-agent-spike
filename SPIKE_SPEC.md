@@ -11,6 +11,7 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - Enter a Gemini API key and prompt in the Android app.
 - Call `POST https://generativelanguage.googleapis.com/v1beta/interactions`.
 - Use the `antigravity-preview-09-2026` agent with a remote environment.
+- Explicitly pin `agent_config.model` to `gemini-4-hydrogen` for reproducible Free Tier testing.
 - Start background execution and retrieve the Interaction ID.
 - Poll `GET /v1beta/interactions/{id}` and display the raw HTTP response.
 - Inspect token usage returned by the API.
@@ -24,6 +25,7 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - Background interactions explicitly use `store: true`; cancellation is available while the interaction is running.
 - Stored interaction retention is 1 day on the Free tier and 55 days on the Paid tier (configurable in AI Studio). Free-tier prompts/responses may be used to improve Google products; Paid-tier content is not. The UI warns users not to submit sensitive data.
 - Never commit, log, or share API keys, Interaction IDs, or response signatures.
+- Clipboard diagnostics use an explicit field whitelist; raw response text is never copied or regex-scrubbed.
 - This is a local smoke-test app, not a production credential architecture. Do not distribute it as a production client.
 - Antigravity agent usage follows pay-as-you-go pricing based on underlying Gemini model tokens and tools used. Free-tier projects include a free rate limit and usage quota. Environment compute (CPU, memory, sandbox execution) is not billed during the preview period.
 - Google's published example estimates vary by task: research $0.30–$1.00, document generation $0.30–$1.30, process/system design $0.25–$0.80, and data analysis $0.70–$3.25. Complex interactions can reach 3–5 million tokens and about $5. These are indicative examples, not a guaranteed cap.
@@ -68,6 +70,6 @@ This proves a successful API interaction and result retrieval on the tested devi
 - The app builds in Debug and automated unit tests pass.
 - A physical Android device can create a background interaction and retrieve a completed result.
 - The app exposes token usage metadata, a configurable token budget, and a cancellation control.
-- The result panel has a one-tap copy action that copies a timestamped text report and Interaction ID. The opaque response `signature` field is redacted in the copied report; the on-screen raw response remains unchanged. The API key and prompt are never included.
+- The result panel has a one-tap copy action that generates a timestamped diagnostic report from an explicit whitelist. It may include HTTP status, known interaction status, pinned/requested model, validated response model, and numeric usage counters only. It must never include Interaction ID, prompt/input, generated result/output, signatures, API keys, or arbitrary raw response fields. Malformed JSON must produce a safe parse-error marker without copying raw response text. The on-screen raw response remains unchanged.
 - Credentials are not persisted or committed.
 - Actual billing status is verified separately in Google AI Studio.
