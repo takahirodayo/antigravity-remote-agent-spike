@@ -17,12 +17,12 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - Inspect token usage returned by the API.
 - Set `agent_config.max_total_tokens` to bound an interaction's token consumption. The default UI value is 10,000 tokens and can be changed before starting a request.
 - Explicitly set `store: true` for background interaction persistence.
-- Provide a cancel action using `POST /v1beta/interactions/{id}/cancel`.
+- Provide a cancel action using `POST /v1beta/interactions/{id}/cancel`. Enable it only for documented cancellable states: `queued`, `in_progress`, and `requires_action`.
 
 ## Security and cost controls
 
 - API keys are held in Compose screen memory only and are not persisted.
-- Background interactions explicitly use `store: true`; cancellation is available while the interaction is running.
+- Background interactions explicitly use `store: true`; cancellation is available while the interaction is running or requires action.
 - Stored interaction retention is 1 day on the Free tier and 55 days on the Paid tier (configurable in AI Studio). Free-tier prompts/responses may be used to improve Google products; Paid-tier content is not. The UI warns users not to submit sensitive data.
 - Never commit, log, or share API keys, Interaction IDs, or response signatures.
 - Clipboard diagnostics use an explicit field whitelist; raw response text is never copied or regex-scrubbed.
