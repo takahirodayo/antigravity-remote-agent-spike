@@ -88,7 +88,7 @@ fun ApiSmokeTestScreen() {
         apiExecutor.execute {
             val response = try {
                 httpRequest(
-                    "https://generativelanguage.googleapis.com/v1beta/interactions/$currentId:cancel",
+                    "https://generativelanguage.googleapis.com/v1beta/interactions/$currentId/cancel",
                     "POST",
                     credential,
                 )
