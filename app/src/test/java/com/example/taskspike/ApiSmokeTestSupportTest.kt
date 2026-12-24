@@ -27,7 +27,7 @@ class ApiSmokeTestSupportTest {
     @Test fun reportUsesWhitelistAndExcludesSensitiveAndUnboundedFields() {
         val response = JSONObject()
             .put("id", "interaction-secret")
-            .put("input", "private prompt with \\"quoted\\" text")
+            .put("input", "private prompt with \"quoted\" text")
             .put("result", "private generated content")
             .put("signature", "top-secret")
             .put("status", "completed")
@@ -45,7 +45,7 @@ class ApiSmokeTestSupportTest {
         assertEquals(ANTIGRAVITY_MODEL, json.getString("response_model"))
         assertEquals(12, json.getJSONObject("usage").getInt("input_tokens"))
         listOf("interaction-secret", "private prompt", "private generated content",
-            "top-secret", "nested-secret", "api-secret", "\"input\"", "\"result\"",
+            "top-secret", "nested-secret", "api-secret", "quoted", "\"input\"", "\"result\"",
             "\"signature\"", "\"id\"").forEach { assertFalse(report.contains(it)) }
     }
 
