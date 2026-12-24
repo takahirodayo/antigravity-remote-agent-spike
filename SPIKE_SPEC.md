@@ -1,60 +1,65 @@
-# Antigravity Remote Agents Spike
+# Android Antigravity Interactions API Smoke Test
 
 ## Purpose
 
-Validate whether a small Android app can be developed end-to-end using Google's official Antigravity Android app and Remote Agents, with no PC or locally running development environment.
+Verify that a native Android app can call Google's Gemini Developer API Interactions API directly, start a background Antigravity agent interaction, retrieve its status/result, and inspect usage metadata.
 
-This repository is a disposable evaluation project. It is separate from any other project.
+This is a disposable API validation spike. It is separate from Pokke and does not modify Pokke source code or architecture.
 
 ## Scope
 
-Build a minimal native Android task-list app using Kotlin and Jetpack Compose.
+- Enter a Gemini API key and prompt in the Android app.
+- Call `POST https://generativelanguage.googleapis.com/v1beta/interactions`.
+- Use the `antigravity-preview-09-2026` agent with a remote environment.
+- Start background execution and retrieve the Interaction ID.
+- Poll `GET /v1beta/interactions/{id}` and display the raw HTTP response.
+- Inspect token usage returned by the API.
+- Set `agent_config.max_total_tokens` to bound an interaction's token consumption. The default UI value is 10,000 tokens and can be changed before starting a request.
 
-Required user-visible behavior:
-- Show a task list.
-- Add a task with a non-empty title.
-- Mark a task complete and incomplete.
-- Persist tasks locally so they survive app restarts.
-- Provide a clear empty state.
-- Keep the UI intentionally small and straightforward.
+## Security and cost controls
 
-## Technical constraints
+- API keys are held in Compose screen memory only and are not persisted.
+- Never commit, log, or share API keys, Interaction IDs, or response signatures.
+- This is a local smoke-test app, not a production credential architecture. Do not distribute it as a production client.
+- Antigravity agent usage is billed according to underlying Gemini model token usage on paid-tier projects. Free-tier projects have free rate limits/quotas. Environment compute is not billed during the preview period.
+- `max_total_tokens` covers input, output, and thinking tokens; cached tokens are excluded. The service checks the limit between model steps, so actual usage can exceed the configured cap by up to one model step.
+- API usage metadata is not itself a billing receipt. Confirm actual charges in Google AI Studio billing/usage.
 
-- Native Android application; Kotlin + Jetpack Compose.
-- Use the simplest maintainable local persistence approach. No backend, account, network access, analytics, ads, or cloud service.
-- Avoid unnecessary architecture, abstractions, and dependencies.
-- Use stable, mutually compatible Android Gradle Plugin, Gradle, Kotlin, and Compose versions; document the selected versions.
-- Include the Gradle wrapper.
-- Add focused automated tests for task behavior and persistence where practical.
-- Do not add secrets, API keys, signing keys, personal data, or credentials.
-- Do not add paid services, paid runners, or external infrastructure.
+## Verified on a physical Android device
+
+On 2026-12-24, the user supplied a screenshot showing:
+
+- Interaction creation: HTTP 200.
+- Interaction retrieval: HTTP 200.
+- Final status: `completed`.
+- Agent: `antigravity-preview-09-2026`.
+- Environment: `remote`.
+- Model output: `API connection successful.`.
+- Usage: 5,480 input tokens, 5 output tokens, 25 thought tokens, 5,510 total tokens, 0 cached tokens, 0 tool-use tokens.
+
+This proves a successful API interaction and result retrieval on the tested device. Actual billed amount/account tier has not yet been confirmed. The screenshot predates the token-budget UI addition, so the new budget field still requires a fresh device test.
 
 ## CI
 
-Add a GitHub Actions workflow that:
-- Runs on pushes and pull requests targeting `main`.
-- Uses standard GitHub-hosted `ubuntu-latest` runners only.
-- Sets up a compatible JDK.
-- Runs `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`.
-- Does not publish, deploy, sign, or upload artifacts.
-- Does not require repository secrets.
+- Use standard GitHub-hosted `ubuntu-latest` runners only.
+- Set up JDK 21.
+- Run `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`.
+- Upload a short-retention Debug APK artifact for device testing.
+- Do not require repository secrets or paid external infrastructure.
 
 ## Working rules
 
-1. Inspect the repository before changing it.
-2. Present a short implementation plan before substantial edits.
-3. Implement only the scope above.
-4. Run the required tests and Debug build; do not claim success unless the commands actually pass.
-5. Review the final diff for accidental files, credentials, personal data, and unnecessary dependencies.
-6. Summarize changed files, dependency/version choices, test/build results, and any limitations.
-7. Do not merge a pull request or change repository settings.
-8. Prefer a small, reviewable change set over speculative future-proofing.
+1. Keep this spike separate from Pokke and PokkeRPA.
+2. Do not add credentials, user data, or signing keys.
+3. Keep PR #3 Draft and unmerged until explicitly approved.
+4. PR #4 is a temporary CI/artifact-validation PR; do not merge it.
+5. Distinguish CI build success from physical-device API success and from confirmed billing.
+6. Review diffs for accidental files, credentials, personal data, and unnecessary dependencies.
 
 ## Acceptance criteria
 
-- The app builds in Debug.
-- Automated unit tests pass.
-- A user can add, complete/uncomplete, and retain tasks across app restarts.
-- The app works without network access.
-- GitHub Actions uses only standard hosted runners and no secrets.
-- The final diff contains no credentials or personal information.
+- The app builds in Debug and automated unit tests pass.
+- A physical Android device can create a background interaction and retrieve a completed result.
+- The app exposes token usage metadata and a configurable token budget.
+- Credentials are not persisted or committed.
+- Actual billing status is verified separately in Google AI Studio.
