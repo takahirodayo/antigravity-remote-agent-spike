@@ -83,6 +83,8 @@ fun ApiSmokeTestScreen() {
     val clipboard = LocalClipboardManager.current
 
     fun cancelInteraction() {
+        lastHttpStatus = -1
+        lastResponseBody = ""
         val credential = apiKey.trim()
         val currentId = interactionId.trim()
         if (credential.isEmpty() || currentId.isEmpty()) {
@@ -111,6 +113,8 @@ fun ApiSmokeTestScreen() {
     }
 
     fun execute(poll: Boolean) {
+        lastHttpStatus = -1
+        lastResponseBody = ""
         val credential = apiKey.trim()
         if (credential.isEmpty()) {
             result = "Gemini API keyを入力してください。"
@@ -127,8 +131,6 @@ fun ApiSmokeTestScreen() {
         }
 
         busy = true
-        lastHttpStatus = -1
-        lastResponseBody = ""
         if (!poll) interactionId = ""
         result = if (poll) "状態・結果を取得中…" else "Antigravity API呼び出し中…"
         val currentPrompt = prompt
