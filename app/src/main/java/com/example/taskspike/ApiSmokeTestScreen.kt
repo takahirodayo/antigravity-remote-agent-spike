@@ -127,6 +127,8 @@ fun ApiSmokeTestScreen() {
         }
 
         busy = true
+        lastHttpStatus = -1
+        lastResponseBody = ""
         if (!poll) interactionId = ""
         result = if (poll) "状態・結果を取得中…" else "Antigravity API呼び出し中…"
         val currentPrompt = prompt
@@ -225,7 +227,7 @@ fun ApiSmokeTestScreen() {
             if (busy) CircularProgressIndicator()
             Text("結果", style = MaterialTheme.typography.titleMedium)
             Button(
-                enabled = result != "未実行",
+                enabled = !busy && lastHttpStatus >= 0,
                 onClick = {
                     val capturedAt = java.text.SimpleDateFormat(
                         "yyyy-MM-dd'T'HH:mm:ssXXX",
