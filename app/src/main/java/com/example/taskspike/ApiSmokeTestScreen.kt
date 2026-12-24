@@ -76,6 +76,32 @@ fun ApiSmokeTestScreen() {
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("未実行") }
 
+    fun cancelInteraction() {
+        val credential = apiKey.trim()
+        val currentId = interactionId.trim()
+        if (credential.isEmpty() || currentId.isEmpty()) {
+            result = "APIキーとInteraction IDが必要です。"
+            return
+        }
+        busy = true
+        result = "キャンセル要求中…"
+        apiExecutor.execute {
+            val response = try {
+                httpRequest(
+                    "https://generativelanguage.googleapis.com/v1beta/interactions/$currentId:cancel",
+                    "POST",
+                    credential,
+                )
+            } catch (error: Exception) {
+                ApiResponse(-1, error.javaClass.simpleName + ": " + (error.message ?: ""))
+            }
+            mainHandler.post {
+                busy = false
+                result = "Cancel HTTP ${response.code}\\n${response.body}"
+            }
+        }
+    }
+
     fun execute(poll: Boolean) {
         val credential = apiKey.trim()
         if (credential.isEmpty()) {
@@ -114,6 +140,7 @@ fun ApiSmokeTestScreen() {
                         .put("input", currentPrompt)
                         .put("environment", "remote")
                         .put("background", true)
+                        .put("store", true)
                         .put("agent_config", agentConfig)
                         .toString()
                     httpRequest(
@@ -185,6 +212,9 @@ fun ApiSmokeTestScreen() {
             }
             Button(enabled = !busy && interactionId.isNotBlank(), onClick = { execute(true) }) {
                 Text("状態・結果を取得")
+            }
+            Button(enabled = !busy && interactionId.isNotBlank(), onClick = { cancelInteraction() }) {
+                Text("実行中のInteractionをキャンセル")
             }
             if (interactionId.isNotBlank()) Text("Interaction ID: $interactionId")
             if (busy) CircularProgressIndicator()
