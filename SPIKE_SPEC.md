@@ -30,7 +30,7 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - `max_total_tokens` covers input, output, and thinking tokens; cached tokens are excluded. The service checks the limit between model steps, so actual usage can exceed the configured cap by up to one model step.
 - API usage metadata is not itself a billing receipt. Confirm actual charges in Google AI Studio billing/usage.
 - Google AI Studio supports per-project monthly spend caps, but the cap has an approximately 10-minute enforcement delay; it is not a hard per-interaction stop. Do not rely on it instead of `max_total_tokens`.
-- Do not calculate a definitive USD cost from this screenshot alone: the actual billed tier/model and any separately billed tools must be established from the account's billing records.
+- For the supplied 5,480 input / 30 output-plus-thinking token run, the documented default Gemini 4 Hydrogen Standard rates ($1.50 / 1M input, $7.50 / 1M output) imply an estimated $0.008445 before any separately billed tool usage. Free tier token rates are free within quota. This is an estimate, not an account billing record; confirm the actual project tier and invoice/usage entry in AI Studio.
 
 ## Verified on a physical Android device
 
