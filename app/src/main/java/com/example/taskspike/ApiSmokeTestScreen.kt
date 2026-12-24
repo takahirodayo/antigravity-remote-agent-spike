@@ -182,7 +182,7 @@ fun ApiSmokeTestScreen() {
             Text("Antigravity API Smoke Test", style = MaterialTheme.typography.headlineSmall)
             Text("APIキーは画面のメモリ上だけで使用し、アプリには保存しません。")
             Text(
-                "Background実行では入力と結果がGoogle側に保存されます（無料枠1日・有料枠55日）。機密情報は入力しないでください。",
+                "Background実行では入力と結果がGoogle側に保存されます（無料枠1日・有料枠55日）。無料枠では内容がGoogle製品の改善に使われる場合があります。機密情報は入力しないでください。",
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedTextField(
