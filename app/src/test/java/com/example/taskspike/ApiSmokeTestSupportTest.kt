@@ -58,6 +58,12 @@ class ApiSmokeTestSupportTest {
         assertFalse(report.contains("response_model"))
     }
 
+    @Test fun reportRecordsAWellFormedResponseModelIdentifier() {
+        val response = JSONObject().put("model", "gemini-4-hydrogen-preview")
+        val report = JSONObject(buildDiagnosticReport("now", 200, response.toString()))
+        assertEquals("gemini-4-hydrogen-preview", report.getString("response_model"))
+    }
+
     @Test fun reportHandlesMissingAndNullUsage() {
         val report = buildDiagnosticReport("now", 204, JSONObject().put("usage_metadata", JSONObject.NULL).toString())
         assertFalse(JSONObject(report).has("usage"))
