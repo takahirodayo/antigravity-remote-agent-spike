@@ -58,6 +58,15 @@ class ApiSmokeTestSupportTest {
         assertFalse(report.contains("response_model"))
     }
 
+    @Test fun cancellationIsEnabledOnlyForKnownNonTerminalStatuses() {
+        assertTrue(isInteractionCancelable("""{"status":"queued"}"""))
+        assertTrue(isInteractionCancelable("""{"status":"in_progress"}"""))
+        listOf("completed", "incomplete", "cancelled", "failed", "unknown").forEach { status ->
+            assertFalse(isInteractionCancelable(JSONObject().put("status", status).toString()))
+        }
+        assertFalse(isInteractionCancelable("not-json"))
+    }
+
     @Test fun reportRecordsAWellFormedResponseModelIdentifier() {
         val response = JSONObject().put("model", "gemini-4-hydrogen-preview")
         val report = JSONObject(buildDiagnosticReport("now", 200, response.toString()))
