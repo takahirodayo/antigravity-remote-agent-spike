@@ -16,7 +16,7 @@ This is a disposable API validation spike. It is separate from Pokke and does no
 - Inspect token usage returned by the API.
 - Set `agent_config.max_total_tokens` to bound an interaction's token consumption. The default UI value is 10,000 tokens and can be changed before starting a request.
 - Explicitly set `store: true` for background interaction persistence.
-- Provide a cancel action using `POST /v1beta/interactions/{id}:cancel`.
+- Provide a cancel action using `POST /v1beta/interactions/{id}/cancel`.
 
 ## Security and cost controls
 
